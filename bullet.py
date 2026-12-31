@@ -8,7 +8,7 @@ class Contact:
         self.cid = b.connect(b.DIRECT)
         b.setGravity(0, 0, -9.81)
         b.setTimeStep(1 / 240)
-        b.setPhysicsEngineParameter(numSolverIterations=100)
+        b.setPhysicsEngineParameter(numSolverIterations=120, numSubSteps=4)
 
         def box(half, pos, mass=0):
             return b.createMultiBody(
@@ -38,6 +38,14 @@ class Contact:
         for j in range(2):
             b.resetJointState(self.hand, j, 0.039)
             b.changeDynamics(self.hand, j, lateralFriction=1)
+        # A parallel gripper has one opening degree of freedom. Without a
+        # mechanical coupling both jaws can drift together during transport.
+        gear = b.createConstraint(
+            self.hand, 0, self.hand, 1, b.JOINT_GEAR,
+            [0, 1, 0], [0, 0, 0], [0, 0, 0]
+        )
+        # The joint axes point in opposite directions, so q0 == q1.
+        b.changeConstraint(gear, gearRatio=-1, erp=0.5, maxForce=40)
         self.last = (0.34, -0.16, 0.18)
 
     def step(self, tip, stage, force, i):
