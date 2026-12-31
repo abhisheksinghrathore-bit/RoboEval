@@ -1,0 +1,2 @@
+# Only required to render the replay and chart
+Pillow==11.3.0
